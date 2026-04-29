@@ -1,0 +1,290 @@
+<style>
+    /* --- GLOBAL / DOCK WRAPPER --- */
+    .ministify-dock-wrapper {
+        position: fixed;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        z-index: 999999;
+        transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* MINIMIZED STATE */
+    .ministify-dock-wrapper.minimized {
+        transform: translateY(-50%) translateX(150%);
+    }
+
+    /* CONTAINER: Flex Column */
+    .ministify-dock-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px; 
+        padding: 0;
+        background: transparent;
+        border: none;
+        user-select: none;
+    }
+
+    /* --- APP ITEMS (Top Section) --- */
+    .ministify-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* APP ICONS */
+    .ministify-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        transition: transform 0.2s ease;
+        border: 1px solid rgba(255,255,255,0.3);
+        background-color: #333;
+    }
+    
+    .ministify-icon svg { 
+        width: 14px; 
+        height: 14px; 
+        fill: white; 
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2)); 
+        pointer-events: none; 
+    }
+    
+    .ministify-item:hover .ministify-icon { transform: translateX(-3px); }
+    
+    /* ACTIVE INDICATOR */
+    .ministify-item.active .ministify-indicator,
+    .ministify-control-btn.active .ministify-indicator { 
+        opacity: 1; 
+        transform: scaleY(1); 
+    }
+    
+    .ministify-indicator {
+        position: absolute;
+        left: -6px;
+        top: 20%;
+        height: 60%;
+        width: 3px;
+        background-color: #0078d4; 
+        border-radius: 2px;
+        opacity: 0; transform: scaleY(0); transition: all 0.2s ease;
+        box-shadow: 0 0 4px rgba(0,120,212,0.4);
+    }
+
+    /* --- SEPARATOR --- */
+    .ministify-separator {
+        width: 12px;
+        height: 1px;
+        background: rgba(0,0,0,0.2);
+        margin: 4px 0;
+    }
+
+    /* --- SYSTEM CONTROLS --- */
+    .ministify-control-btn {
+        position: relative; 
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        background: transparent;
+    }
+
+    .ministify-control-btn:hover { background: rgba(0,0,0,0.08); }
+
+    .ministify-control-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: #555;
+        transition: transform 0.3s;
+    }
+    
+    .btn-chevron svg { transform: rotate(-90deg); }
+
+    /* --- REVEAL TRIGGER --- */
+    .ministify-reveal-trigger {
+        position: fixed; 
+        top: 50%; 
+        right: 0; 
+        transform: translateY(-50%) translateX(100%);
+        width: 16px; 
+        height: 40px; 
+        background: rgba(255,255,255,0.9); backdrop-filter: blur(10px);
+        border-radius: 6px 0 0 6px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+        z-index: 999998;
+        transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    
+    .ministify-reveal-trigger.visible { 
+        transform: translateY(-50%) translateX(0); 
+        animation: ministify-pulse-trigger 2.5s infinite ease-in-out;
+    }
+    
+    .ministify-reveal-trigger svg { transform: rotate(-90deg); width: 10px; height: 10px; }
+
+    @keyframes ministify-pulse-trigger {
+        0%, 100% { box-shadow: -2px 0 10px rgba(0,0,0,0.1); background: rgba(255,255,255,0.9); }
+        50% { box-shadow: -4px 0 18px rgba(0, 120, 212, 0.4); background: rgba(255,255,255,1); }
+    }
+
+    /* --- APP GRADIENTS --- */
+    .bg-king { background-image: linear-gradient(135deg, #f5d020 0%, #f53803 100%); }
+    .bg-hymn   { background-image: linear-gradient(135deg, #134E5E 0%, #71B280 100%); }
+    .bg-prayer { background-image: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .bg-remind { background-image: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); }
+    .bg-story  { background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+    @media (max-width: 768px) { .ministify-dock-wrapper { right: 4px; } }
+</style>
+
+<div class="ministify-reveal-trigger" onclick="ministifyToggleDock()">
+    <svg viewBox="0 0 24 24" style="fill:#555"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+</div>
+
+<div class="ministify-dock-wrapper" id="ministifyDock">
+    <div class="ministify-dock-container">
+
+        <a href="https://kingbible.org" class="ministify-item dock-link">
+            <div class="ministify-icon bg-king">
+                <svg viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"/></svg>
+            </div>
+            <div class="ministify-indicator"></div>
+        </a>
+        
+        <a href="https://ministify.com/christunes" class="ministify-item dock-link">
+            <div class="ministify-icon bg-hymn">
+                <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </div>
+            <div class="ministify-indicator"></div>
+        </a>
+        
+        <a href="https://ministify.com/praycher" class="ministify-item dock-link">
+            <div class="ministify-icon bg-prayer"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+            <div class="ministify-indicator"></div>
+        </a>
+        
+        <a href="https://ministify.com/remind" class="ministify-item dock-link">
+            <div class="ministify-icon bg-remind"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg></div>
+            <div class="ministify-indicator"></div>
+        </a>
+
+        <a href="https://ministify.com/story" class="ministify-item dock-link">
+            <div class="ministify-icon bg-story"><svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zM21 18.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></div>
+            <div class="ministify-indicator"></div>
+        </a>
+
+        <div class="ministify-separator"></div>
+
+        <a href="https://ministify.com" class="ministify-control-btn dock-link" title="Home">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <div class="ministify-indicator"></div>
+        </a>
+
+        <div class="ministify-control-btn" onclick="ministifyToggleFullscreen()" title="Fullscreen">
+            <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </div>
+
+        <div class="ministify-control-btn btn-chevron" onclick="ministifyToggleDock()" title="Hide Icons">
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+(function() {
+    const dock = document.getElementById('ministifyDock');
+    const trigger = document.querySelector('.ministify-reveal-trigger');
+    let inactivityTimeout;
+
+    // 1. FULLSCREEN TOGGLE
+    window.ministifyToggleFullscreen = function() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => console.log(err));
+        } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+
+    // 2. DOCK SHOW/HIDE
+    window.ministifyToggleDock = function() {
+        if (dock.classList.contains('minimized')) {
+            dock.classList.remove('minimized');
+            trigger.classList.remove('visible');
+            resetInactivityTimer();
+        } else {
+            hideDock();
+        }
+    }
+
+    function hideDock() {
+        dock.classList.add('minimized');
+        trigger.classList.add('visible');
+        clearTimeout(inactivityTimeout);
+    }
+
+    // 3. AUTO-HIDE ON INACTIVITY
+    function resetInactivityTimer() {
+        clearTimeout(inactivityTimeout);
+        if (!dock.classList.contains('minimized')) {
+            inactivityTimeout = setTimeout(hideDock, 10000);
+        }
+    }
+
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+        document.addEventListener(evt, resetInactivityTimer, { passive: true });
+    });
+
+    dock.addEventListener('mouseenter', () => clearTimeout(inactivityTimeout));
+    dock.addEventListener('mouseleave', resetInactivityTimer);
+
+    resetInactivityTimer();
+
+    // 4. AUTO-HIGHLIGHT ACTIVE TAB (DOMAIN + PATH LOGIC)
+    const currentHost = window.location.hostname.replace('www.', '');
+    const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
+    const dockLinks = document.querySelectorAll('.dock-link');
+
+    dockLinks.forEach(link => {
+        try {
+            // Remove active class just in case to start clean
+            link.classList.remove('active');
+
+            // Parse URL safely
+            const linkUrl = new URL(link.href, window.location.origin);
+            const linkHost = linkUrl.hostname.replace('www.', '');
+            const linkPath = linkUrl.pathname.replace(/\/$/, "") || "/";
+
+            // Only evaluate if the link belongs to the domain you are currently viewing
+            if (linkHost === currentHost) {
+                if (linkPath === "/") {
+                    if (currentPath === "/") {
+                        link.classList.add('active');
+                    }
+                } else {
+                    if (currentPath === linkPath || currentPath.startsWith(linkPath + "/")) {
+                        link.classList.add('active');
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Dock highlight error:", e);
+        }
+    });
+})();
+</script>
